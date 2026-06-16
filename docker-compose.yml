@@ -1,0 +1,40 @@
+version: "3.9"
+
+services:
+
+  partner-api:
+    build:
+      context: ./src
+      dockerfile: Api/Dockerfile
+
+    container_name: partner-api
+
+    ports:
+      - "5000:8080"
+
+    environment:
+      ASPNETCORE_ENVIRONMENT: Docker
+
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Port: 5672
+      RabbitMq__Username: guest
+      RabbitMq__Password: guest
+      RabbitMq__QueueName: partner-transactions
+
+      PartnerVerification__BaseUrl: http://partner-api:8080
+
+    depends_on:
+      - rabbitmq
+
+  rabbitmq:
+    image: rabbitmq:3-management
+
+    container_name: rabbitmq
+
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
